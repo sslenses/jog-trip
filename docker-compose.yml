@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: jogja_trip_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: jogja_trip
+    ports:
+      - "5435:5432" # Ekspos ke port 5435 pada host agar tidak bentrok dengan database lokal lain
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: always
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jogja_trip_web
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgrespassword@db:5432/jogja_trip?schema=public
+    depends_on:
+      - db
+    restart: always
+
+volumes:
+  pgdata:
